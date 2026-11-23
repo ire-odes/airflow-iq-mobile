@@ -16,7 +16,9 @@ import {
 } from "../lib/format";
 import {
   ALL_METRICS, BRAND_BLUE, CARDS_STORAGE_KEY, DEFAULT_CARD_KEYS, METRICS, TIME_RANGES,
+  WIND_PIN_HVAC_KEYS, WIND_PIN_KEYS,
   computeHvacMetrics, getRangeStatus, getStatusColor, getStatusLabel, parseTs, toDisplay,
+  showWindPinMetrics, withoutWindPin,
 } from "../lib/metrics";
 import { DEFAULT_FILTER_INTERVAL_DAYS } from "../lib/config";
 
@@ -29,6 +31,29 @@ export default function Dashboard() {
   const [rangeIndex, setRangeIndex] = useState(0);
   const [offset, setOffset] = useState(0);
   const [metric, setMetric] = useState(METRICS[0]);
+
+  // Wind comes off a pin that is only wired on the LoRaWAN boards -- see
+  // WIND_PIN_KEYS in lib/metrics.js. Keyed off the selected device, or the
+  // whole scope when the view is not narrowed to one.
+  const showWind = useMemo(
+    () => showWindPinMetrics(selectedDevice || devicesInScope),
+    [selectedDevice, devicesInScope],
+  );
+  const chartMetrics = useMemo(
+    () => (showWind ? METRICS : withoutWindPin(METRICS)),
+    [showWind],
+  );
+  const cardMetrics = useMemo(
+    () => (showWind ? ALL_METRICS : withoutWindPin(ALL_METRICS)),
+    [showWind],
+  );
+
+  // Switching from a LoRaWAN device to a WiFi one while wind is the plotted
+  // metric would otherwise leave the chart on a series with no pill to
+  // deselect it, so fall back to the first metric that is still shown.
+  useEffect(() => {
+    if (!showWind && WIND_PIN_KEYS.includes(metric.key)) setMetric(chartMetrics[0]);
+  }, [showWind, metric, chartMetrics]);
 
   const [chartData, setChartData] = useState([]);
   // null = not checked yet. "No data in this period" and "this device has
@@ -54,6 +79,13 @@ export default function Dashboard() {
     } catch { return DEFAULT_CARD_KEYS; }
   });
   const [ductArea] = useState(() => parseFloat(localStorage.getItem(DUCT_AREA_KEY)) || 0.1);
+
+  // The saved card order, minus anything this device cannot honestly show.
+  // Drives the skeleton count too, so the placeholders match what arrives.
+  const visibleCardKeys = useMemo(
+    () => (showWind ? cardKeys : cardKeys.filter((k) => !WIND_PIN_KEYS.includes(k))),
+    [cardKeys, showWind],
+  );
 
   const [datePickerOpen, setDatePickerOpen] = useState(false);
 
@@ -539,7 +571,7 @@ export default function Dashboard() {
                   </div>
 
                   <div className="pill-row metric-pills" style={{ marginBottom: 16 }}>
-                    {METRICS.map((m) => {
+                    {chartMetrics.map((m) => {
                       const active = metric.key === m.key;
                       return (
                         <button
@@ -657,9 +689,12 @@ export default function Dashboard() {
 
                   <div className="grid-metrics">
                     {loading
-                      ? Array.from({ length: cardKeys.length || 4 }).map((_, i) => <MetricCardSkeleton key={i} />)
-                      : cardKeys.map((key) => {
-                          const m = ALL_METRICS.find((x) => x.key === key);
+                      ? Array.from({ length: visibleCardKeys.length || 4 }).map((_, i) => <MetricCardSkeleton key={i} />)
+                      : visibleCardKeys.map((key) => {
+                          // cardMetrics, not ALL_METRICS: a saved preference
+                          // that includes wind is kept on disk but not drawn
+                          // for a device whose wind pin is unwired.
+                          const m = cardMetrics.find((x) => x.key === key);
                           if (!m) return null;
                           return (
                             <MetricCard
@@ -669,7 +704,7 @@ export default function Dashboard() {
                               pct={pctChange(key)}
                               onClick={() => {
                                 setDetailMetric(m);
-                                const chartable = METRICS.find((x) => x.key === key);
+                                const chartable = chartMetrics.find((x) => x.key === key);
                                 if (chartable) setMetric(chartable);
                               }}
                             />
@@ -714,6 +749,7 @@ export default function Dashboard() {
         open={editingCards}
         onClose={() => setEditingCards(false)}
         keys={cardKeys}
+        catalogue={cardMetrics}
         onSave={saveCardKeys}
       />
 
@@ -722,6 +758,7 @@ export default function Dashboard() {
         onClose={() => setShowAdvanced(false)}
         averages={averages}
         ductArea={ductArea}
+        showWind={showWind}
       />
 
     </>
@@ -797,7 +834,9 @@ function MetricDetailModal({ metric, stats, latest, pct, onClose }) {
 }
 
 // ── Edit which metric cards are shown ────────────────────────────────────────
-function EditCardsModal({ open, onClose, keys, onSave }) {
+// `catalogue` is the metric list this device can honestly show -- ALL_METRICS
+// minus the wind-pin entries on a non-LoRaWAN device.
+function EditCardsModal({ open, onClose, keys, catalogue = ALL_METRICS, onSave }) {
   const [draft, setDraft] = useState(keys);
   useEffect(() => { if (open) setDraft(keys); }, [open, keys]);
 
@@ -833,7 +872,7 @@ function EditCardsModal({ open, onClose, keys, onSave }) {
         <div className="field-label" style={{ marginBottom: 8 }}>ACTIVE</div>
         <div className="col gap-sm">
           {draft.map((key, i) => {
-            const m = ALL_METRICS.find((x) => x.key === key);
+            const m = catalogue.find((x) => x.key === key);
             if (!m) return null;
             return (
               <div
@@ -864,11 +903,11 @@ function EditCardsModal({ open, onClose, keys, onSave }) {
         </div>
       </div>
 
-      {ALL_METRICS.some((m) => !draft.includes(m.key)) && (
+      {catalogue.some((m) => !draft.includes(m.key)) && (
         <div>
           <div className="field-label" style={{ marginBottom: 8 }}>ADD METRIC</div>
           <div className="col gap-sm">
-            {ALL_METRICS.filter((m) => !draft.includes(m.key)).map((m) => (
+            {catalogue.filter((m) => !draft.includes(m.key)).map((m) => (
               <button
                 key={m.key}
                 className="row"
@@ -896,9 +935,17 @@ function EditCardsModal({ open, onClose, keys, onSave }) {
 }
 
 // ── Full derived-metric breakdown ────────────────────────────────────────────
-function AdvancedModal({ open, onClose, averages, ductArea }) {
+function AdvancedModal({ open, onClose, averages, ductArea, showWind = true }) {
   const hvac = averages.temp_c != null ? computeHvacMetrics(averages, ductArea) : null;
-  const rows = hvac ? Object.values(hvac) : [];
+  // Volumetric airflow, mass airflow and sensible heat are all the wind
+  // reading times a constant, so they are no more real than it is. The rest of
+  // the panel never touches v, so it is still computed from the real averages
+  // and shown -- hiding wind must not take dew point and air density with it.
+  const rows = hvac
+    ? Object.entries(hvac)
+        .filter(([k]) => showWind || !WIND_PIN_HVAC_KEYS.includes(k))
+        .map(([, v]) => v)
+    : [];
 
   return (
     <Modal

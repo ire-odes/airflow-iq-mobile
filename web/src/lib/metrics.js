@@ -34,6 +34,36 @@ export const ALL_METRICS = [
 // Metrics that exist as columns on sensor_logs (chartable directly).
 export const METRICS = ALL_METRICS.filter((m) => !m.computed);
 
+// ── WIND_PIN is only wired on the LoRaWAN nodes ──────────────────────────────
+// GPIO3 is a TACHOMETER input, not an anemometer: kVPerRPM = 0.0009 V/RPM, so
+// it reads the blower's electrical output rather than airflow. On the WiFi
+// boards nothing lands on that pin, so it floats, and the firmware amplifies
+// the float by 1111 RPM/V -- P1 reported 0.10-0.37 m/s on 165 of its last 170
+// wakes with no fan attached at all, every one of them at or above the 0.1 m/s
+// "blower running" threshold. Showing that is showing noise and calling it
+// air, so wind is displayed for LoRaWAN devices only.
+//
+// This hides the metric, it does not stop it being collected: the column keeps
+// filling, a saved card preference is kept, and selecting a LoRaWAN device
+// brings it straight back.
+export const WIND_PIN_KEYS = ["windSpeed", "volumetricAirflow"];
+
+// Keys of computeHvacMetrics()'s result that are the wind reading times a
+// constant. Dew point, air density, enthalpy and the rest never touch v and
+// stay visible.
+export const WIND_PIN_HVAC_KEYS = ["volumetricAirflow", "massAirflow", "sensibleHeat"];
+
+// Show wind only when everything in view is LoRaWAN. A mixed scope averages a
+// real tach reading together with a floating pin, which is worse than either.
+export function showWindPinMetrics(scope) {
+  const list = (Array.isArray(scope) ? scope : [scope]).filter(Boolean);
+  return list.length > 0 && list.every((d) => d.is_lorawan);
+}
+
+export function withoutWindPin(metrics) {
+  return metrics.filter((m) => !WIND_PIN_KEYS.includes(m.key));
+}
+
 export const DEFAULT_CARD_KEYS = ["temp_c", "humidity", "pressure_pa", "windSpeed"];
 export const CARDS_STORAGE_KEY = "dashboard_metric_card_keys";
 

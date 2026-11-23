@@ -146,7 +146,7 @@ export default function Login() {
           <div className="sidebar-logo" style={{ width: 44, height: 44, borderRadius: 14, background: "rgba(255,255,255,0.22)" }}>
             <Icon name="wind" size={23} />
           </div>
-          <div style={{ fontSize: 19, fontWeight: 800 }}>AirFlow IQ</div>
+          <div style={{ fontSize: 19, fontWeight: 800 }}>AirfloIQ</div>
         </div>
 
         <h2>Every filter, every property, one screen.</h2>

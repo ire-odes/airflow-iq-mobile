@@ -44,9 +44,9 @@ function body(status, info) {
     case "superseded":
       return `A new filter has already been detected for ${name}, so no acknowledgement is needed.`;
     case "expired":
-      return "Acknowledgement links last 14 days. Sign in to AirFlow IQ to mark the filter as changed from the Devices page.";
+      return "Acknowledgement links last 14 days. Sign in to AirfloIQ to mark the filter as changed from the Devices page.";
     case "disabled":
-      return "The account owner has turned off interactive acknowledgements. Sign in to AirFlow IQ to manage this filter.";
+      return "The account owner has turned off interactive acknowledgements. Sign in to AirfloIQ to manage this filter.";
     case "invalid":
       return "It may be incomplete — try opening it again straight from the email.";
     default:
@@ -88,7 +88,7 @@ export default function Ack() {
   return (
     <div style={{ minHeight: "100dvh", display: "grid", placeItems: "center", padding: 20, background: "var(--bg)" }}>
       <div className="card" style={{ width: "100%", maxWidth: 440, padding: 28, textAlign: "center" }}>
-        <div style={{ fontSize: 18, fontWeight: 800, color: "#007BFF", marginBottom: 20 }}>AirFlow IQ</div>
+        <div style={{ fontSize: 18, fontWeight: 800, color: "#007BFF", marginBottom: 20 }}>AirfloIQ</div>
 
         {status === "loading" ? (
           <div className="spinner" style={{ width: 26, height: 26, color: "var(--accent)", margin: "12px auto" }} />
@@ -117,7 +117,7 @@ export default function Ack() {
                 {busy ? <span className="spinner" /> : info?.is_test ? "Test the link" : "Yes, the filter has been changed"}
               </button>
             ) : (
-              <a className="btn btn-block" href="/" style={{ padding: "12px 16px" }}>Open AirFlow IQ</a>
+              <a className="btn btn-block" href="/" style={{ padding: "12px 16px" }}>Open AirfloIQ</a>
             )}
           </>
         )}

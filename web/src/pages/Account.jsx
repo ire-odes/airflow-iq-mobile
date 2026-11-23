@@ -521,7 +521,7 @@ export default function Account() {
         </button>
 
         <p className="hint account-version" style={{ textAlign: "center", marginTop: 30 }}>
-          AirFlow IQ Web v{APP_VERSION}
+          AirfloIQ Web v{APP_VERSION}
         </p>
       </div>
 

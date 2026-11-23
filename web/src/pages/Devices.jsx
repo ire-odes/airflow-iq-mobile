@@ -918,7 +918,7 @@ function EditDeviceModal({ device, properties, allDevices, onClose, onSave, busy
           // still correct, so the app must not overwrite it with a stale
           // value carried in a form that no longer shows it.
           // wake_interval_seconds is deliberately NOT written here. It is set
-          // by AirFlow IQ, and trg_guard_wake_interval (20260911000000)
+          // by AirfloIQ, and trg_guard_wake_interval (20260911000000)
           // rejects changes from anyone who isn't an admin.
           //
           // tenant_email is derived from this list by trg_sync_tenant_emails
@@ -1047,7 +1047,7 @@ function EditDeviceModal({ device, properties, allDevices, onClose, onSave, busy
             </div>
           </div>
 
-          {/* Wake interval is set by AirFlow IQ (4 hours unless an admin sets an
+          {/* Wake interval is set by AirfloIQ (4 hours unless an admin sets an
               exception for the unit) and is no longer
               user-editable. It is a battery decision, not a preference: at
               the measured 7.3s active cycle a device burns ~35 mAh a day at
@@ -1066,7 +1066,7 @@ function EditDeviceModal({ device, properties, allDevices, onClose, onSave, busy
               <div className="grow">
                 <div style={{ fontWeight: 700 }}>{wakeText(device.wake_interval_seconds)}</div>
                 <p className="hint" style={{ marginTop: 2 }}>
-                  Set by AirFlow IQ to protect battery life. While
+                  Set by AirfloIQ to protect battery life. While
                   calibrating, a device samples every minute automatically and
                   then returns to this schedule.
                 </p>

@@ -25,7 +25,7 @@ export default function Sidebar() {
       <div className="sidebar-brand">
         <div className="sidebar-logo"><Icon name="wind" size={19} /></div>
         <div className="grow">
-          <div className="sidebar-brand-name">AirFlow IQ</div>
+          <div className="sidebar-brand-name">AirfloIQ</div>
           <div className="sidebar-brand-sub">Desktop</div>
         </div>
       </div>

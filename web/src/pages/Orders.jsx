@@ -94,7 +94,7 @@ export default function Orders() {
         </svg>
       </div>
 
-      <header className="topbar topbar-gradient">
+      <header className="topbar topbar-gradient topbar-inline">
         <div className="topbar-titles">
           <div className="topbar-eyebrow">Shop</div>
           <h1 className="topbar-title">Orders</h1>

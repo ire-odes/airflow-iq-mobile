@@ -66,7 +66,7 @@ export default function TrendChart({ data, metric, isLine, height = 300, onBarCl
   const max = Math.max(...values);
   const pad = (max - min) * 0.2 || 1;
 
-  const axis = { stroke: theme.subtext, fontSize: 11, fontWeight: 600 };
+  const axis = { fill: theme.subtext, fontSize: 11, fontWeight: 600 };
   const domain = [
     isLine ? Math.max(0, min - pad) : Math.max(0, min - pad * 2),
     max + pad,

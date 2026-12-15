@@ -341,14 +341,14 @@ export default function Devices() {
         </svg>
       </div>
 
-      <header className="topbar topbar-gradient">
+      <header className="topbar topbar-gradient topbar-devices">
         <div className="topbar-titles">
           <div className="topbar-eyebrow">Manage</div>
           <h1 className="topbar-title">Devices &amp; Properties</h1>
         </div>
         <div className="topbar-actions">
           <button
-            className={`btn${treeOpen ? " btn-primary" : ""}`}
+            className={`btn btn-collapse${treeOpen ? " btn-primary" : ""}`}
             onClick={() => setTreeOpen((o) => !o)}
             aria-expanded={treeOpen}
             title="Show the property and device hierarchy"
@@ -356,7 +356,7 @@ export default function Devices() {
             <Icon name="tree" size={15} /> Device Tree
             <Icon name={treeOpen ? "chevron-up" : "chevron-down"} size={14} />
           </button>
-          <NavLink to="/properties" className="btn">
+          <NavLink to="/properties" className="btn btn-collapse" title="Manage Properties">
             <Icon name="building" size={15} /> Manage Properties
           </NavLink>
           <button className="btn btn-primary" onClick={() => setClaimOpen(true)}>
@@ -697,7 +697,7 @@ function DeviceCard({ device, lastSeen, battery, installedAt, onEdit, onRemove, 
         </span>
       </div>
 
-      <div className="row gap-sm wrap">
+      <div className="row gap-sm wrap device-actions">
         <button className="btn btn-sm" onClick={onEdit}><Icon name="pencil" size={13} /> Edit</button>
         {device._isOwner && (
           <button className="btn btn-sm" onClick={onRecalibrate} title="Reset the acoustic baseline">

@@ -475,7 +475,7 @@ export default function AcousticPanel({ deviceMac, deviceName }) {
 
   return (
     <section className="card card-pad card-lift" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <div className="row" style={{ alignItems: "flex-start" }}>
+      <div className="row acoustic-head" style={{ alignItems: "flex-start" }}>
         <div className="property-icon"><Icon name="waveform" size={18} /></div>
         <div className="grow">
           <h3 className="section-title">Acoustic Data</h3>
@@ -647,7 +647,7 @@ export default function AcousticPanel({ deviceMac, deviceName }) {
                 <div className="waveform-playhead" style={{ left: `${progress * 100}%` }} />
               </div>
 
-              <div className="row" style={{ marginTop: 12 }}>
+              <div className="row acoustic-player" style={{ marginTop: 12 }}>
                 <button className="btn btn-primary btn-icon" onClick={togglePlay} aria-label={playing ? "Pause" : "Play"}>
                   <Icon name={playing ? "pause" : "play"} size={17} />
                 </button>
@@ -663,7 +663,7 @@ export default function AcousticPanel({ deviceMac, deviceName }) {
 
               {isolatedSpectrum.length > 0 && (
                 <div style={{ marginTop: 18 }}>
-                  <div className="row" style={{ marginBottom: 8 }}>
+                  <div className="row spectrum-head" style={{ marginBottom: 8 }}>
                     <div
                       className="field-label grow"
                       title="Cropped on purpose: the classifier's top features, the strongest lab clean-vs-dirty effect sizes, and low_freq_energy_ratio all concentrate below 500 Hz, while a blower heard through a register (rather than against the air handler) shows up between 500 Hz and 2 kHz. The range covers both -- see ISOLATED_BAND_MAX_HZ in this file."

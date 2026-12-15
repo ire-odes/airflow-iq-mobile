@@ -102,7 +102,7 @@ export default function Properties() {
         </svg>
       </div>
 
-      <header className="topbar topbar-gradient">
+      <header className="topbar topbar-gradient topbar-inline">
         <div className="topbar-titles">
           <div className="topbar-eyebrow">Manage</div>
           <h1 className="topbar-title">Properties</h1>
@@ -233,7 +233,7 @@ function PropertyCard({ property, deviceCount, technicians, onEdit, onDelete, on
       <div className="row" style={{ alignItems: "flex-start" }}>
         <div className="property-icon"><Icon name="building" size={17} /></div>
         <div className="grow">
-          <div className="row gap-sm">
+          <div className="row gap-sm prop-title-row">
             <h3 style={{ fontSize: 16, fontWeight: 800 }}>{property.name}</h3>
             <span className="badge" style={{ background: "var(--inputBg)", color: "var(--subtext)" }}>
               {deviceCount} device{deviceCount === 1 ? "" : "s"}

@@ -453,7 +453,7 @@ export default function Dashboard() {
         </svg>
       </div>
 
-      <header className="topbar topbar-gradient">
+      <header className="topbar topbar-gradient topbar-dash">
         <div className="topbar-titles">
           <div className="topbar-eyebrow">Good {getTimeOfDay()}</div>
           <div className="row" style={{ gap: 12 }}>
@@ -675,7 +675,7 @@ export default function Dashboard() {
                   <div className="section-head dash-section-head" style={{ marginTop: 0 }}>
                     <div>
                       <h2 className="section-title">My Metrics</h2>
-                      <p className="section-sub">Click any card for detail</p>
+                      <p className="section-sub">Open any card for detail</p>
                     </div>
                     <div className="row gap-sm">
                       <button className="btn btn-sm" onClick={() => setShowAdvanced(true)}>

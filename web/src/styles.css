@@ -1222,3 +1222,138 @@ button.org-node:hover {
   .modal-foot { flex-direction: column-reverse; align-items: stretch; gap: 8px; }
   .modal-foot .btn { width: 100%; padding: 14px; border-radius: 14px; font-size: 15px; }
 }
+
+
+/* ==========================================================================
+   Mobile polish (2026-12-14)
+   --------------------------------------------------------------------------
+   Phone-width fixes found by rendering every page at 390x844:
+     - page headers wrapped their buttons onto 2-3 ragged rows and stayed
+       pinned, eating the top fifth of the screen while scrolling
+     - the decorative wave backdrop drew lines straight through the cards
+     - the login hero was never hidden (see the .auth-aside note below), so
+       the sign-in form started below the first screen
+     - card headers squeezed titles into one word per line
+   Desktop is untouched: every rule here sits inside a max-width query.
+   ========================================================================== */
+
+/* Badges are single tokens ("5 devices", "Filter Dirty"); never break them. */
+.badge { white-space: nowrap; flex-shrink: 0; }
+
+/* The base `.auth-aside { display: flex }` rule comes after the 940px query
+   that hides it, with equal specificity, so on phones it always won and the
+   full marketing panel rendered above the form. Restated here, later in the
+   file, as a compact brand band instead of hiding it outright. */
+@media (max-width: 940px) {
+  .auth-wrap { grid-template-columns: 1fr; align-content: start; min-height: 100dvh; }
+  .auth-aside {
+    display: flex; gap: 14px;
+    padding: max(28px, env(safe-area-inset-top)) 24px 26px;
+  }
+  .auth-aside h2 { font-size: 24px; line-height: 1.2; max-width: 340px; }
+  .auth-aside > p, .auth-aside > .col { display: none; }
+  .auth-panel { place-items: start center; padding: 28px 20px 40px; }
+}
+
+@media (max-width: 900px) {
+  /* Plain page background behind cards; the wave lines read as clutter at
+     this width because there are no gaps between cards for them to sit in. */
+  .dashboard-wave-bg { display: none; }
+
+  /* ---- Header: scrolls away, compact, one tidy grid --------------------- */
+  .topbar, .topbar-gradient {
+    position: static;
+    padding: max(16px, env(safe-area-inset-top)) 20px 12px;
+    row-gap: 10px;
+  }
+  .topbar-title, .topbar-gradient .topbar-title { font-size: 26px; line-height: 1.15; }
+  .topbar-eyebrow, .topbar-gradient .topbar-eyebrow { font-size: 12.5px; }
+
+  /* Title with a single action beside it (Orders, Properties). */
+  .topbar-inline { flex-wrap: nowrap; align-items: flex-end; }
+  .topbar-inline .topbar-titles { width: auto; flex: 1; min-width: 0; }
+  .topbar-inline .topbar-actions { width: auto; margin-left: auto; flex-wrap: nowrap; }
+
+  /* Dashboard: the children are laid onto a grid directly, so the desktop
+     markup stays as it is.
+       Good afternoon            Updated 0s ago
+       Dashboard                          [⟳]
+       [All properties ▾] [P6 · MAC        ▾]                              */
+  .topbar-dash {
+    display: grid; column-gap: 8px; align-items: center;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "eyebrow eyebrow eyebrow"
+      "title   title   refresh"
+      "prop    scope   scope";
+  }
+  .topbar-dash .topbar-titles,
+  .topbar-dash .topbar-titles > .row,
+  .topbar-dash .topbar-actions { display: contents; }
+  .topbar-dash .topbar-eyebrow { grid-area: eyebrow; }
+  .topbar-dash .topbar-actions > .hint {
+    grid-area: eyebrow; justify-self: end; font-size: 12px !important;
+  }
+  .topbar-dash .topbar-title { grid-area: title; }
+  .topbar-dash .topbar-actions > .btn-icon { grid-area: refresh; justify-self: end; }
+  .topbar-dash .topbar-titles .dropdown { grid-area: prop; min-width: 0; }
+  .topbar-dash .topbar-actions > .dropdown { grid-area: scope; min-width: 0; }
+  .topbar-dash .property-switcher { height: 48px; max-width: 100%; padding: 0 14px; }
+  .topbar-dash .property-switcher .truncate { max-width: 96px !important; }
+  .topbar-dash .gradient-pill-trigger { width: 100%; max-width: none !important; height: 48px; padding: 0 12px 0 8px !important; }
+  /* The device menu opens under the right-hand pill; keep it on screen. */
+  .topbar-dash .topbar-actions > .dropdown .dropdown-menu { right: 0; left: auto; }
+
+  /* Devices: one row — primary action stretched, the rest as icon buttons.
+     The labels stay in the DOM (and in title/aria) for screen readers. */
+  .topbar-devices .topbar-actions { flex-wrap: nowrap; }
+  .topbar-devices .topbar-actions > .btn-primary:not(.btn-collapse) { flex: 1; justify-content: center; }
+  .topbar-devices .btn-collapse {
+    font-size: 0; gap: 0; padding: 10px; border-radius: 14px;
+    flex-shrink: 0;
+  }
+  .topbar-devices .btn-collapse svg + svg { display: none; }
+
+  /* ---- Dashboard content --------------------------------------------- */
+  .needs-attention-banner { border-radius: 14px; align-items: flex-start; }
+  .needs-attention-banner > .truncate { white-space: normal; line-height: 1.4; padding-top: 2px; }
+
+  .dash-section-head .section-sub { display: none; }
+  .dash-section-head { align-items: center; }
+
+  /* Metric squares: the label gets the full width, the % chip moves to the
+     value line's right edge so "Temperature" is no longer cut to "Tempera…". */
+  .metric-card-top { position: relative; padding-right: 0; }
+  /* Right-aligned on the short unit line ("°F avg"), where it clears both
+     the label and a wide value like "987.4". */
+  .metric-card .metric-pct { position: absolute; top: 76px; right: 0; }
+  .metric-card-top .metric-label { white-space: normal; overflow: visible; line-height: 1.2; }
+  .metric-card .metric-value-row { margin-top: 10px; }
+
+  /* Acoustic card: badges drop to their own line under the title. */
+  .acoustic-head { flex-wrap: wrap; row-gap: 10px; }
+  .acoustic-head > .grow { flex: 1 1 calc(100% - 60px); min-width: 0; }
+  .acoustic-head > .badge:first-of-type { margin-left: 50px; }
+  .acoustic-player { gap: 8px; }
+  .acoustic-player .mono { white-space: nowrap; font-size: 12px !important; }
+  .acoustic-player .hint { white-space: nowrap; font-size: 11px !important; }
+  .spectrum-head { flex-wrap: wrap; row-gap: 6px; }
+  .spectrum-head > .field-label { flex-basis: 100%; }
+
+  /* ---- Devices / Properties ------------------------------------------ */
+  .prop-title-row { flex-wrap: wrap; row-gap: 4px; }
+  /* Name + role/status badges: wrap rather than push the card wider than
+     the screen when a long name ("P13 (LoRaWAN)") meets two badges. */
+  .device-title-row { flex-wrap: wrap; row-gap: 6px; }
+  .device-title-row .device-name { min-width: 0; max-width: 100%; }
+  /* Actions fill the row evenly; when they wrap, each line still spans the
+     card instead of leaving a lone "Remove" hanging on the left. */
+  .device-actions > .btn { flex: 1 1 auto; justify-content: center; }
+}
+
+/* Narrow phones (iPhone SE / mini): trim the gutters a touch. */
+@media (max-width: 380px) {
+  .page { padding-left: 14px; padding-right: 14px; }
+  .topbar, .topbar-gradient { padding-left: 14px; padding-right: 14px; }
+  .topbar-title, .topbar-gradient .topbar-title { font-size: 23px; }
+}
